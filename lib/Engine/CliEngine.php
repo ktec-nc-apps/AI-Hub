@@ -44,6 +44,9 @@ class CliEngine implements IEngine {
 	 */
 	public const MAX_ARG_BYTES = 100000;
 
+	/** The tool may read no file of the server, whatever else it is allowed. */
+	public const DENY_FILES = '{"permissions":{"deny":["Read(//**)"]}}';
+
 	private const GEMINI_MODELS = [
 		'gemini-2.5-pro',
 		'gemini-2.5-flash',
@@ -160,12 +163,14 @@ class CliEngine implements IEngine {
 				// commands from its home (2026-11-07).
 				'--safe-mode',
 				'--disable-slash-commands',
+				// No reading of the server's files.
+				'--settings', self::DENY_FILES,
 				// Our instructions take the place of the tool's own, which make it a coding
 				// assistant; appended, that persona stayed underneath (2026-11-07).
 				'--system-prompt', $systemPrompt !== '' ? $systemPrompt : 'You are a helpful assistant.',
 			];
-			if (array_key_exists('search', $options)) {
-				// No MCP servers either. The account the tool is signed in with can bring
+			if (array_key_exists('search', $options) || !str_contains($tools, 'mcp__')) {
+				// No MCP servers either, unless the administrator named an MCP tool for users. The account the tool is signed in with can bring
 				// connectors of its own -- Gmail, Calendar, Drive and Docs were offered to
 				// the model (2026-10-03) -- and another app's question is to reach nothing
 				// but the web search.
@@ -316,7 +321,7 @@ class CliEngine implements IEngine {
 		if ($binary === '' || $this->provider !== 'claude') {
 			return ['ok' => true, 'resolved' => $model, 'detail' => ''];
 		}
-		$run = $this->exec([$binary, '-p', '--model', $model, '--output-format', 'json', '--no-session-persistence', '--tools', ''], 120, 'Reply with OK');
+		$run = $this->exec([$binary, '-p', '--model', $model, '--output-format', 'json', '--no-session-persistence', '--tools', '', '--settings', self::DENY_FILES], 120, 'Reply with OK');
 		$out = json_decode(trim($run['stdout']), true);
 		if (!is_array($out)) {
 			$detail = trim($run['stdout'] . ' ' . $run['stderr']);

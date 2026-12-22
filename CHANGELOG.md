@@ -3,6 +3,11 @@
 All notable changes to AI-Hub are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.8] — 2026-12-22
+
+### Security
+- Security fix for the Claude command line (CLI) mode. If you use that mode, please update.
+
 ## [0.1.7] — 2026-11-08
 
 ### Added
