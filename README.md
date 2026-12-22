@@ -114,11 +114,13 @@ How each engine passes them on: the Claude API as `image` content blocks, the Ge
 
 #### `result(string $userId, string $id): array`
 
-Returns `['state' => 'running'|'done'|'error'|'unknown', 'text' => string?, 'answer' => mixed?, 'tools' => string[]?, 'error' => string?]`. A `done` result is handed over once and then forgotten. Results are kept at most **30 minutes**.
+Returns `['state' => 'running'|'done'|'error'|'unknown', 'text' => string?, 'answer' => mixed?, 'tools' => string[]?, 'actions' => array[]?, 'error' => string?, 'reason' => string?]`. A finished result is handed over once and then forgotten. Results are kept at most **30 minutes**.
+
+**An `error` can come after a tool has already changed something.** Always show the person `error` as it is: when something was changed, its words say what, in the person's language, and that it need not be asked for again. `tools` and `actions` (`tool`, `label`, `kind`, `ok`, `report` of each call) come with an `error` too, so a page can also list them and reload what it shows. `reason` names the cause where it is one worth naming: `sign-in`, `overloaded`, `timeout`, `refusal`, `cut-off`, otherwise `''`.
 
 #### `askNow(string $userId, string $app, string $scenario, array $messages, array $options = []): array`
 
-Same inputs as `ask`, but it answers **inside the current request** and returns the same shape as `result()` (`state` `done` / `error`, with `text` / `answer` / `tools`). Use it from a background job, an `occ` command, or a Task Processing provider — anywhere no page is waiting.
+Same inputs as `ask`, but it answers **inside the current request** and returns the same shape as `result()` (`state` `done` / `error`, with `text` / `answer` / `tools` / `actions`, or `error` / `reason` / `tools` / `actions`). Use it from a background job, an `occ` command, or a Task Processing provider — anywhere no page is waiting.
 
 #### `forgetConversation(string $userId, string $app, string $conversationId): void`
 
@@ -229,7 +231,7 @@ $reply = $hub->result($userId, $ticket['id']);
 // ['state' => 'done', 'answer' => ['text' => '…'], 'text' => '…', 'tools' => ['define']]
 //     — the answer, matching the scenario's schema, and which tools ran
 // ['state' => 'error', 'error' => '…']
-//     — the question failed
+//     — the question failed; show 'error' as it is: it says so when a tool had already changed something
 ```
 
 When no page is waiting — a background job, an `occ` command — use `askNow()` with the same arguments and read the answer straight from its return value.
@@ -418,6 +420,8 @@ Everything travels as fenced code blocks in ordinary chat messages, which is why
 AI-Hub parses that block, looks up the registered tool, and runs its PHP `run(string $userId, array $args)` callback **with the rights of the person who asked**. The return value (a string, or an array encoded as JSON) is fed back to the model as the next message, in the form `Result of <name>:` followed by the result (truncated to 100,000 characters). The model then continues, and may call another tool or give its answer.
 
 - If the model names a tool that does not exist, or its `args` do not satisfy the tool's input schema, AI-Hub sends the reason back to the model so it can try again; a `run` callback that throws is reported back the same way.
+- **The same call is not carried out twice by accident.** When the model repeats a call that changed something, with the same arguments — in the same question, or in the next 30 minutes after a question whose answer never reached the person — AI-Hub does not run it but tells the model that it was already done. Where the person does want the same thing again, the model sends the block with `"again": true` beside `tool` and `args`, and it runs. Tools of the kind `read` always run.
+- A block that was cut off at the length limit, or is not valid JSON, is never run and never shown; the model is asked once to write it again.
 - A question may make at most **`MAX_TOOLS` = 8** tool calls; beyond that the question fails rather than loop.
 
 **Returning a structured answer.** When a scenario sets an `answer` JSON Schema, AI-Hub tells the model that its final reply must contain **exactly one** fenced block holding JSON that fits the schema, with any plain words for the person placed *before* the block:
@@ -442,7 +446,7 @@ A client that only calls `ask` / `result` (or the OCS endpoints) never sees thes
 | Tool result size | **100,000 characters** | Each tool result fed back to the model is truncated to this. |
 | Answer-shape retries | **1** | A final answer that misses the schema is bounced back once, then the question fails. |
 | Result retention | **30 minutes** (`KEEP` = 1800 s) | How long a ticket's answer is kept. A `done` result is handed over once, then dropped. |
-| Remembered conversation | **24 hours** (`CONV_KEEP` = 86400 s) | A named conversation is kept this long since its last use; each `ask` / `askNow` refreshes it. |
+| Remembered conversation | **12 hours** (`CONV_KEEP` = 43200 s) | A named conversation is kept this long since its last use; each `ask` / `askNow` refreshes it. |
 | Images per question | **4** (`MAX_IMAGES`) | PNG, JPEG, GIF or WebP; with this question only, a mark in the transcript. |
 | Image size | **5 MB** (`MAX_IMAGE_BYTES`) | Each image, decoded. |
 
@@ -456,8 +460,8 @@ Everything an integrator calls, in one place.
 | --- | --- | --- |
 | Register a scenario | `registerScenario(string $app, string $name, array $spec)` | `void` (throws `InvalidArgumentException` on a bad name) |
 | Ask (get a ticket) | `ask(string $userId, string $app, string $scenario, array $messages, array $options = [])` | `['id' => string]` or `['error' => <code>]` |
-| Ask (answer inline) | `askNow(string $userId, string $app, string $scenario, array $messages, array $options = [])` | `['state' => 'done'\|'error', 'text'?, 'answer'?, 'tools'?, 'error'?]` |
-| Poll for the answer | `result(string $userId, string $id)` | `['state' => 'running'\|'done'\|'error'\|'unknown', 'text'?, 'answer'?, 'tools'?, 'error'?]` |
+| Ask (answer inline) | `askNow(string $userId, string $app, string $scenario, array $messages, array $options = [])` | `['state' => 'done'\|'error', 'text'?, 'answer'?, 'tools'?, 'actions'?, 'error'?, 'reason'?]` |
+| Poll for the answer | `result(string $userId, string $id)` | `['state' => 'running'\|'done'\|'error'\|'unknown', 'text'?, 'answer'?, 'tools'?, 'actions'?, 'error'?, 'reason'?]` |
 | What can be asked now | `status(?string $app = null)` | `['ready' => bool, 'reason', 'provider', 'mode', 'model', 'search', 'images']` |
 | Forget a conversation | `forgetConversation(string $userId, string $app, string $conversationId)` | `void` |
 | Is a scenario known | `hasScenario(string $app, string $name)` | `bool` |

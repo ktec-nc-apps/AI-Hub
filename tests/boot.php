@@ -223,6 +223,19 @@ function memcache(): OCP\IMemcache {
 			$this->ttls[$key] ??= $ttl;
 			return parent::add($key, $value, $ttl);
 		}
+		// ArrayCache counts with a set() of its own; Redis keeps the key's time-to-live
+		public function inc($key, $step = 1) {
+			$ttl = $this->ttls[$key] ?? 0;
+			$n = parent::inc($key, $step);
+			$this->ttls[$key] = $ttl;
+			return $n;
+		}
+		public function dec($key, $step = 1) {
+			$ttl = $this->ttls[$key] ?? 0;
+			$n = parent::dec($key, $step);
+			$this->ttls[$key] = $ttl;
+			return $n;
+		}
 	};
 	return $cache;
 }
@@ -267,6 +280,38 @@ function fakeEngine(string $reply = 'fine'): OCA\AIHub\Engine\IEngine {
 	};
 	$engine->reply = $reply;
 	return $engine;
+}
+
+/**
+ * An engine that answers with $replies one after another (words, a TurnResult, or a closure
+ * making one of the two) and repeats the last; its $calls are as fakeEngine()'s.
+ */
+function scriptedEngine(array $replies): OCA\AIHub\Engine\IEngine {
+	$engine = new class implements OCA\AIHub\Engine\IEngine {
+		public array $calls = [];
+		public array $replies = [];
+		public function getName(): string {
+			return 'scripted';
+		}
+		public function run(array $history, string $message, string $systemPrompt, bool $elevated = false, array $options = []): OCA\AIHub\Engine\TurnResult {
+			$this->calls[] = ['history' => $history, 'message' => $message, 'system' => $systemPrompt];
+			$reply = count($this->replies) > 1 ? array_shift($this->replies) : $this->replies[0];
+			$reply = $reply instanceof Closure ? $reply() : $reply;
+			return is_string($reply) ? OCA\AIHub\Engine\TurnResult::ok($reply) : $reply;
+		}
+		public function listModels(): array {
+			return [];
+		}
+		public function useModel(string $model): void {
+		}
+	};
+	$engine->replies = $replies;
+	return $engine;
+}
+
+/** The block a model writes to use a tool. */
+function toolBlock(string $tool, array $args = [], array $more = []): string {
+	return "```ai-hub-tool\n" . json_encode(['tool' => $tool, 'args' => (object)$args] + $more, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . "\n```";
 }
 
 /** The engine factory that hands out $engine for every app. */

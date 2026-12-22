@@ -25,10 +25,10 @@ class CliEngine implements IEngine {
 
 	/** Only used when the installed tool cannot be read (see scanClaudeModels). */
 	private const CLAUDE_MODELS = [
-		'claude-fable-5-1',
-		'claude-opus-5-5',
-		'claude-sonnet-5-5',
-		'claude-haiku-4-5',
+		'claude-fable-5-2',
+		'claude-opus-5-6',
+		'claude-sonnet-5-6',
+		'claude-haiku-5-5',
 	];
 
 	/** Families in the order they are listed. */
@@ -48,9 +48,10 @@ class CliEngine implements IEngine {
 	public const DENY_FILES = '{"permissions":{"deny":["Read(//**)"]}}';
 
 	private const GEMINI_MODELS = [
+		'gemini-3.8-flash',
+		'gemini-3.5-flash-lite',
 		'gemini-2.5-pro',
 		'gemini-2.5-flash',
-		'gemini-2.0-flash',
 	];
 
 	/** An app's own choice of model, when it has one. */
@@ -182,7 +183,7 @@ class CliEngine implements IEngine {
 		$combined = $run['stdout'] . "\n" . $run['stderr'];
 
 		if ($run['timedOut']) {
-			$result = TurnResult::error('The command line tool did not answer in time.');
+			$result = TurnResult::error('The command line tool did not answer in time.', TurnResult::REASON_TIMEOUT);
 		} elseif ($this->looksLikeAuthFailure($combined) && $run['code'] !== 0) {
 			$result = TurnResult::authError(trim(mb_substr($combined, 0, 300)));
 		} elseif ($images !== [] && ($event = $this->streamResult($run['stdout'])) !== null) {
@@ -195,13 +196,12 @@ class CliEngine implements IEngine {
 				$detail = $text !== '' ? $text : trim($run['stderr']);
 				$result = $this->looksLikeAuthFailure($detail)
 					? TurnResult::authError(mb_substr($detail, 0, 300))
-					: TurnResult::error($detail !== '' ? mb_substr($detail, 0, 500) : 'The command line tool returned nothing.');
+					: self::toolError($detail);
 			} else {
 				$result = $text !== '' ? TurnResult::ok($text) : TurnResult::error('The command line tool returned nothing.');
 			}
 		} elseif ($images !== []) {
-			$stderr = trim($run['stderr']);
-			$result = TurnResult::error($stderr !== '' ? mb_substr($stderr, 0, 500) : 'The command line tool returned nothing.');
+			$result = self::toolError(trim($run['stderr']));
 		} else {
 			// A command line tool can emit a stray non-UTF-8 byte; drop it here so the
 			// answer both stores cleanly and survives json_encode on its way to the app.
@@ -209,15 +209,28 @@ class CliEngine implements IEngine {
 			if ($output !== '' && preg_match('//u', $output) !== 1) {
 				$output = mb_convert_encoding($output, 'UTF-8', 'UTF-8');
 			}
-			if ($output !== '') {
+			if ($run['code'] !== 0) {
+				// The run failed. Claude Code prints what went wrong ("API Error: ...", a usage
+				// limit) where its answer would be, so the exit code is what tells them apart.
+				$this->logger->warning('AI-Hub: the command line tool failed', ['code' => $run['code']]);
+				$result = self::toolError($output !== '' ? $output : trim($run['stderr']));
+			} elseif ($output !== '') {
 				$result = TurnResult::ok($output);
 			} else {
-				$stderr = trim($run['stderr']);
-				$result = TurnResult::error($stderr !== '' ? mb_substr($stderr, 0, 500) : 'The command line tool returned nothing.');
+				$result = self::toolError(trim($run['stderr']));
 			}
 		}
 
 		return $result;
+	}
+
+	/** A failed run, from what the tool said of it. */
+	private static function toolError(string $said): TurnResult {
+		if ($said === '') {
+			return TurnResult::error('The command line tool returned nothing.');
+		}
+		$busy = (bool)preg_match('/API Error: (429|503|529)\b|overloaded_error|rate_limit_error/i', $said);
+		return TurnResult::error(mb_substr(mb_convert_encoding($said, 'UTF-8', 'UTF-8'), 0, 500), $busy ? TurnResult::REASON_OVERLOADED : '');
 	}
 
 	/**
@@ -400,6 +413,24 @@ class CliEngine implements IEngine {
 	}
 
 	/**
+	 * In a trusted folder Gemini's tool looks for its settings (.env) and instructions
+	 * (GEMINI.md) in the folders above as well, up to the first .env and the first .git. Above
+	 * this one is the server's temporary folder, where others may write: so both are here. The
+	 * .env is the one under the tool's own home when there is one, since that is no longer found
+	 * by looking further.
+	 */
+	private function closeOff(string $folder, string $home): void {
+		@mkdir($folder . '/.git', 0700);
+		@mkdir($folder . '/.gemini', 0700);
+		foreach ($home !== '' ? ['/.gemini/.env', '/.env'] : [] as $own) {
+			if (is_file($home . $own) && @symlink($home . $own, $folder . '/.gemini/.env')) {
+				return;
+			}
+		}
+		@file_put_contents($folder . '/.gemini/.env', '');
+	}
+
+	/**
 	 * Run a command without a shell and with a hard timeout.
 	 *
 	 * @param list<string> $argv
@@ -417,10 +448,20 @@ class CliEngine implements IEngine {
 			// every run has a working folder of its own (2026-10-06).
 			$env['CLAUDE_CODE_DISABLE_AUTO_MEMORY'] = '1';
 		}
+		if ($this->provider === 'gemini') {
+			// Without this the tool ends at once with exit code 55: it runs unattended only in a
+			// folder it was told to trust. The folder is the empty one made below for this one
+			// message, and every tool stays denied by the policy.
+			$env['GEMINI_CLI_TRUST_WORKSPACE'] = 'true';
+		}
 		// Every run works in an empty folder made for that message: the home holds
 		// the tool's login, and the folder a tool works in is the folder it can read
 		// (review T2).
-		$cwd = $this->tempManager->getTemporaryFolder() ?: sys_get_temp_dir();
+		$folder = $this->tempManager->getTemporaryFolder();
+		$cwd = $folder ?: sys_get_temp_dir();
+		if ($this->provider === 'gemini' && $folder) {
+			$this->closeOff(rtrim($folder, '/'), $home !== '' ? $home : (string)getenv('HOME'));
+		}
 
 		// In a session of its own, so a timeout can end the tool and everything it started (review T13).
 		$setsid = is_executable('/usr/bin/setsid') ? '/usr/bin/setsid' : (is_executable('/bin/setsid') ? '/bin/setsid' : '');

@@ -160,7 +160,13 @@
         "Change": "التعديل",
         "Delete": "الحذف",
         "Administrators' operations on servers and devices": "عمليات المسؤول على الخوادم والأجهزة",
-        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "ما لم يُحدَّد هنا لا يُنفَّذ، مهما سمحت إعدادات التطبيق. وتبقى إعدادات التطبيق سارية أيضًا."
+        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "ما لم يُحدَّد هنا لا يُنفَّذ، مهما سمحت إعدادات التطبيق. وتبقى إعدادات التطبيق سارية أيضًا.",
+        "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "تم تنفيذ هذا بالفعل: %1$s. لا تطلبه مرة أخرى وإلا فقد يُنفَّذ مرتين. لكن تعذّر إكمال الإجابة: %2$s",
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(بلغت الإجابة الحد الأقصى للطول وتوقفت هنا. اطلب المتابعة للحصول على البقية.)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "كانت الإجابة طويلة جدًا وتعذّر إكمالها. اطلب قدرًا أقل في كل مرة.",
+        "The AI service is busy right now. Please try again in a few minutes.": "خدمة الذكاء الاصطناعي مشغولة الآن. يُرجى المحاولة مرة أخرى بعد بضع دقائق.",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "لم تُجب خدمة الذكاء الاصطناعي في الوقت المناسب. حاول مرة أخرى أو اطلب قدرًا أقل في كل مرة.",
+        "The AI declined to answer this question. Try putting it another way.": "رفض الذكاء الاصطناعي الإجابة عن هذا السؤال. جرّب صياغته بطريقة أخرى."
     },
     "pluralForm": "nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);"
 }

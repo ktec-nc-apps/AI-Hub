@@ -158,7 +158,13 @@
         "Change": "Měnit",
         "Delete": "Mazat",
         "Administrators' operations on servers and devices": "Operace správce na serverech a zařízeních",
-        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Co zde není zaškrtnuté, se neprovede, ať nastavení aplikace dovolují cokoli. Nastavení aplikace nadále platí."
+        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Co zde není zaškrtnuté, se neprovede, ať nastavení aplikace dovolují cokoli. Nastavení aplikace nadále platí.",
+        "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "Toto už bylo provedeno: %1$s. Nežádejte o to znovu, jinak se to může provést dvakrát. Odpověď se však nepodařilo dokončit: %2$s",
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Odpověď dosáhla limitu délky a zde končí. Chcete-li zbytek, požádejte o pokračování.)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "Odpověď byla příliš dlouhá a nepodařilo se ji dokončit. Žádejte méně věcí najednou.",
+        "The AI service is busy right now. Please try again in a few minutes.": "Služba AI je právě přetížená. Zkuste to znovu za několik minut.",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "Služba AI neodpověděla včas. Zkuste to znovu, nebo žádejte méně věcí najednou.",
+        "The AI declined to answer this question. Try putting it another way.": "AI odmítla na tuto otázku odpovědět. Zkuste ji položit jinak."
     },
     "pluralForm": "nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n <= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;"
 }

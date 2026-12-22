@@ -157,6 +157,12 @@ OC.L10N.register(
     "Change": "Cambiar",
     "Delete": "Eliminar",
     "Administrators' operations on servers and devices": "Operaciones de administración en servidores y dispositivos",
-    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Lo que no esté marcado aquí no se hace, permitan lo que permitan los ajustes de la app. Los ajustes de la app siguen aplicándose."
+    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Lo que no esté marcado aquí no se hace, permitan lo que permitan los ajustes de la app. Los ajustes de la app siguen aplicándose.",
+    "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "Esto ya se ha hecho: %1$s. No vuelvas a pedirlo o podría hacerse dos veces. Sin embargo, no se pudo terminar la respuesta: %2$s",
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(La respuesta alcanzó el límite de longitud y termina aquí. Pide que continúe para ver el resto.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "La respuesta era demasiado larga y no se pudo terminar. Pide menos cosas a la vez.",
+    "The AI service is busy right now. Please try again in a few minutes.": "El servicio de IA está ocupado en este momento. Inténtalo de nuevo en unos minutos.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "El servicio de IA no respondió a tiempo. Inténtalo de nuevo o pide menos cosas a la vez.",
+    "The AI declined to answer this question. Try putting it another way.": "La IA ha rechazado responder a esta pregunta. Prueba a formularla de otra manera."
 },
 "nplurals=2; plural=(n != 1);");

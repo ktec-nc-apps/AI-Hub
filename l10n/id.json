@@ -155,7 +155,13 @@
         "Change": "Mengubah",
         "Delete": "Menghapus",
         "Administrators' operations on servers and devices": "Operasi administrator pada server dan perangkat",
-        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Yang tidak dicentang di sini tidak dilakukan, apa pun yang diizinkan pengaturan aplikasi. Pengaturan aplikasi tetap berlaku."
+        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Yang tidak dicentang di sini tidak dilakukan, apa pun yang diizinkan pengaturan aplikasi. Pengaturan aplikasi tetap berlaku.",
+        "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "Ini sudah dilakukan: %1$s. Jangan memintanya lagi, karena bisa dilakukan dua kali. Namun, jawabannya tidak dapat diselesaikan: %2$s",
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Jawaban mencapai batas panjang dan berhenti di sini. Minta untuk melanjutkan jika ingin sisanya.)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "Jawabannya terlalu panjang dan tidak dapat diselesaikan. Minta lebih sedikit dalam sekali tanya.",
+        "The AI service is busy right now. Please try again in a few minutes.": "Layanan AI sedang sibuk. Silakan coba lagi beberapa menit lagi.",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "Layanan AI tidak menjawab tepat waktu. Coba lagi, atau minta lebih sedikit dalam sekali tanya.",
+        "The AI declined to answer this question. Try putting it another way.": "AI menolak menjawab pertanyaan ini. Coba sampaikan dengan cara lain."
     },
     "pluralForm": "nplurals=1; plural=0;"
 }

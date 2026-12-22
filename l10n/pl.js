@@ -159,6 +159,12 @@ OC.L10N.register(
     "Change": "Zmieniać",
     "Delete": "Usuwać",
     "Administrators' operations on servers and devices": "Operacje administratora na serwerach i urządzeniach",
-    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "To, co nie jest tu zaznaczone, nie jest wykonywane, bez względu na ustawienia aplikacji. Ustawienia aplikacji nadal obowiązują."
+    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "To, co nie jest tu zaznaczone, nie jest wykonywane, bez względu na ustawienia aplikacji. Ustawienia aplikacji nadal obowiązują.",
+    "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "To zostało już wykonane: %1$s. Nie proś o to ponownie, bo może zostać wykonane dwa razy. Nie udało się jednak dokończyć odpowiedzi: %2$s",
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Odpowiedź osiągnęła limit długości i kończy się tutaj. Poproś o kontynuację, aby zobaczyć resztę.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "Odpowiedź była zbyt długa i nie udało się jej dokończyć. Poproś o mniej naraz.",
+    "The AI service is busy right now. Please try again in a few minutes.": "Usługa AI jest teraz przeciążona. Spróbuj ponownie za kilka minut.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "Usługa AI nie odpowiedziała na czas. Spróbuj ponownie lub poproś o mniej naraz.",
+    "The AI declined to answer this question. Try putting it another way.": "AI odmówiła odpowiedzi na to pytanie. Spróbuj sformułować je inaczej."
 },
 "nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);");

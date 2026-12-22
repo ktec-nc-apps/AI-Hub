@@ -155,7 +155,13 @@
         "Change": "変更",
         "Delete": "削除",
         "Administrators' operations on servers and devices": "サーバーや機器に対する管理者用の操作",
-        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "ここでチェックを外した操作は、アプリ側の設定にかかわらず行われません。アプリ側の設定も、これまでどおり適用されます。"
+        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "ここでチェックを外した操作は、アプリ側の設定にかかわらず行われません。アプリ側の設定も、これまでどおり適用されます。",
+        "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "次の操作は実行済みです：%1$s。もう一度頼むと二重になることがあるので、同じ依頼は送らないでください。ただし、回答は最後まで作れませんでした：%2$s",
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "（回答が長さの上限に達したため、ここで切れています。続きが必要なときは「続けて」と送ってください。）",
+        "The answer was too long and could not be finished. Ask for less at a time.": "回答が長くなりすぎて、最後まで作れませんでした。一度に頼む量を減らしてください。",
+        "The AI service is busy right now. Please try again in a few minutes.": "AI サービスが混み合っています。数分待ってから、もう一度お試しください。",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "AI サービスから時間内に回答がありませんでした。もう一度試すか、一度に頼む量を減らしてください。",
+        "The AI declined to answer this question. Try putting it another way.": "AI がこの質問への回答を控えました。聞き方を変えてお試しください。"
     },
     "pluralForm": "nplurals=1; plural=0;"
 }

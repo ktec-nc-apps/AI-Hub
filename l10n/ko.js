@@ -156,6 +156,12 @@ OC.L10N.register(
     "Change": "수정",
     "Delete": "삭제",
     "Administrators' operations on servers and devices": "관리자용 작업(서버나 기기에 작용)",
-    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "여기서 체크를 해제한 작업은 앱 설정과 관계없이 하지 않습니다. 앱 쪽 설정도 그대로 적용됩니다."
+    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "여기서 체크를 해제한 작업은 앱 설정과 관계없이 하지 않습니다. 앱 쪽 설정도 그대로 적용됩니다.",
+    "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "다음 작업은 이미 실행되었습니다: %1$s. 다시 요청하면 두 번 실행될 수 있으니 같은 요청을 보내지 마세요. 다만 답변은 끝까지 작성하지 못했습니다: %2$s",
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(답변이 길이 제한에 도달하여 여기서 끊겼습니다. 나머지가 필요하면 계속해 달라고 요청하세요.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "답변이 너무 길어 끝까지 작성하지 못했습니다. 한 번에 요청하는 양을 줄여 주세요.",
+    "The AI service is busy right now. Please try again in a few minutes.": "지금 AI 서비스가 혼잡합니다. 몇 분 후에 다시 시도해 주세요.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "AI 서비스가 제시간에 답하지 않았습니다. 다시 시도하거나 한 번에 요청하는 양을 줄여 주세요.",
+    "The AI declined to answer this question. Try putting it another way.": "AI가 이 질문에 대한 답변을 거절했습니다. 다른 방식으로 질문해 보세요."
 },
 "nplurals=1; plural=0;");

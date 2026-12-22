@@ -36,22 +36,27 @@ class OpenAiCompatEngine extends AbstractHttpEngine {
 			return TurnResult::error('No model is selected. Pick one in the AI-Hub admin settings.');
 		}
 
-		$result = $this->request(
-			'POST',
+		$result = $this->ask(
 			$this->config->getOpenAiBaseUrl() . '/chat/completions',
 			$this->headers(),
 			['model' => $model, 'messages' => $messages],
+			$this->deadline(),
 		);
 
-		if ($this->isAuthFailure($result['status'])) {
-			return TurnResult::authError($this->errorMessage($result));
-		}
-		if ($result['status'] < 200 || $result['status'] > 299) {
-			return TurnResult::error($this->errorMessage($result));
+		if ($result['status'] < 200 || $result['status'] > 299 || $result['error'] !== '') {
+			return $this->failure($result);
 		}
 
-		$text = trim((string)($result['body']['choices'][0]['message']['content'] ?? ''));
-		return $text === '' ? TurnResult::error('The model returned an empty response.') : TurnResult::ok($text);
+		$choice = $result['body']['choices'][0] ?? [];
+		$stop = (string)($choice['finish_reason'] ?? '');
+		if ($stop === 'content_filter' || (is_string($choice['message']['refusal'] ?? null) && $choice['message']['refusal'] !== '')) {
+			$this->logger->info('AI-Hub: the model declined to answer', ['model' => $model]);
+			return TurnResult::error('The model declined to answer.', TurnResult::REASON_REFUSAL);
+		}
+		if ($stop === 'length') {
+			$this->logger->warning('AI-Hub: the answer was cut off at the output limit', ['model' => $model]);
+		}
+		return $this->answered((string)($choice['message']['content'] ?? ''), $stop === 'length');
 	}
 
 	/**

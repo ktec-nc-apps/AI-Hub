@@ -157,6 +157,12 @@ OC.L10N.register(
     "Change": "Değiştirme",
     "Delete": "Silme",
     "Administrators' operations on servers and devices": "Sunucular ve cihazlar üzerinde yönetici işlemleri",
-    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Burada işaretli olmayan işlemler, uygulamanın ayarları ne izin verirse versin yapılmaz. Uygulamanın kendi ayarları da geçerliliğini korur."
+    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Burada işaretli olmayan işlemler, uygulamanın ayarları ne izin verirse versin yapılmaz. Uygulamanın kendi ayarları da geçerliliğini korur.",
+    "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "Bu işlem zaten yapıldı: %1$s. Yeniden istemeyin, yoksa iki kez yapılabilir. Ancak yanıt tamamlanamadı: %2$s",
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Yanıt uzunluk sınırına ulaştı ve burada bitiyor. Kalanı için devam etmesini isteyin.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "Yanıt çok uzun olduğu için tamamlanamadı. Bir seferde daha az şey isteyin.",
+    "The AI service is busy right now. Please try again in a few minutes.": "Yapay zekâ hizmeti şu anda yoğun. Lütfen birkaç dakika sonra yeniden deneyin.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "Yapay zekâ hizmeti zamanında yanıt vermedi. Yeniden deneyin veya bir seferde daha az şey isteyin.",
+    "The AI declined to answer this question. Try putting it another way.": "Yapay zekâ bu soruyu yanıtlamayı reddetti. Soruyu başka bir şekilde sormayı deneyin."
 },
 "nplurals=2; plural=(n > 1);");

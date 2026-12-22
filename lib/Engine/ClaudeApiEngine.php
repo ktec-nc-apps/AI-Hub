@@ -17,6 +17,9 @@ class ClaudeApiEngine extends AbstractHttpEngine {
 
 	/** Shown when no key is set yet, so the model dropdown is never empty. */
 	public const KNOWN_MODELS = [
+		'claude-fable-5-2',
+		'claude-opus-5-6',
+		'claude-sonnet-5-6',
 		'claude-fable-5-1',
 		'claude-opus-5-5',
 		'claude-sonnet-5-5',
@@ -27,8 +30,42 @@ class ClaudeApiEngine extends AbstractHttpEngine {
 		'claude-haiku-4-5',
 	];
 
+	/** How often a turn the service paused (its web search ran long) is carried on. */
+	private const MAX_CONTINUE = 5;
+
 	public function getName(): string {
 		return 'claude-api';
+	}
+
+	/**
+	 * The effort to send for a model: the one set, or the highest one below it that the model
+	 * takes. '' (send none, the model uses its own default) for a model that takes no effort
+	 * -- the API refuses the question then -- and for a name this does not know.
+	 *
+	 * After https://platform.claude.com/docs/en/build-with-claude/effort (2026-12-23).
+	 */
+	public static function effortFor(string $model, string $effort): string {
+		if ($effort === '') {
+			return '';
+		}
+		if (str_contains($model, 'claude-mythos-preview')) {
+			return $effort === 'xhigh' ? 'high' : $effort;
+		}
+		if (!preg_match('/claude-(fable|mythos|opus|sonnet|haiku)-(\d{1,2})(?:-(\d{1,2}))?(?!\d)/', $model, $m)) {
+			return '';
+		}
+		$version = (int)$m[2] * 100 + (int)($m[3] ?? 0);
+		$all = ['fable' => 500, 'mythos' => 500, 'opus' => 407, 'sonnet' => 500, 'haiku' => 505];
+		if ($version >= $all[$m[1]]) {
+			return $effort;
+		}
+		if (($m[1] === 'opus' || $m[1] === 'sonnet') && $version === 406) {
+			return $effort === 'xhigh' ? 'high' : $effort;
+		}
+		if ($m[1] === 'opus' && $version === 405) {
+			return in_array($effort, ['xhigh', 'max'], true) ? 'high' : $effort;
+		}
+		return '';
 	}
 
 	public function run(array $history, string $message, string $systemPrompt, bool $elevated = false, array $options = []): TurnResult {
@@ -54,7 +91,7 @@ class ClaudeApiEngine extends AbstractHttpEngine {
 			'system' => $systemPrompt,
 			'messages' => $messages,
 		];
-		if (($effort = $this->config->getEffort()) !== '') {
+		if (($effort = self::effortFor($this->model('claude'), $this->config->getEffort())) !== '') {
 			// set in the admin settings; left out, the model uses its own default
 			$body['output_config'] = ['effort' => $effort];
 		}
@@ -63,26 +100,43 @@ class ClaudeApiEngine extends AbstractHttpEngine {
 			// internet and never the network this server stands in.
 			$body['tools'] = [['type' => 'web_search_20250305', 'name' => 'web_search', 'max_uses' => 5]];
 		}
-		$result = $this->request('POST', self::BASE . '/messages', $this->headers($key), $body);
-
-		if ($this->isAuthFailure($result['status'])) {
-			return TurnResult::authError($this->errorMessage($result));
-		}
-		if ($result['status'] < 200 || $result['status'] > 299) {
-			return TurnResult::error($this->errorMessage($result));
-		}
-
+		$deadline = $this->deadline();
 		$text = '';
-		foreach ($result['body']['content'] ?? [] as $block) {
-			if (($block['type'] ?? '') === 'text') {
-				$text .= $block['text'] ?? '';
+		for ($part = 0; ; $part += 1) {
+			$result = $this->ask(self::BASE . '/messages', $this->headers($key), $body, $deadline);
+			if ($result['status'] < 200 || $result['status'] > 299 || $result['error'] !== '') {
+				return $this->failure($result);
 			}
+			foreach ($result['body']['content'] ?? [] as $block) {
+				if (($block['type'] ?? '') === 'text') {
+					$text .= $block['text'] ?? '';
+				}
+			}
+			$stop = $result['body']['stop_reason'] ?? '';
+			if ($stop !== 'pause_turn' || $part >= self::MAX_CONTINUE) {
+				break;
+			}
+			// The web search ran long and the service paused the turn. It goes on when it is
+			// handed its own words back exactly as they came -- objects kept as objects, so an
+			// empty one does not turn into a list -- with no message of the person's after them.
+			$content = json_decode($result['raw'])->content ?? null;
+			if (!is_array($content) || $content === []) {
+				break;
+			}
+			$body['messages'][] = ['role' => 'assistant', 'content' => $content];
 		}
-		$text = trim($text);
-		if (($result['body']['stop_reason'] ?? '') === 'max_tokens') {
-			$this->logger->warning('AI-Hub: the Claude answer was cut off at the output limit', ['model' => $this->model('claude')]);
+
+		if ($stop === 'refusal') {
+			// A normal 200, whose text (if any) is to be thrown away.
+			$category = $result['body']['stop_details']['category'] ?? null;
+			$this->logger->info('AI-Hub: Claude declined to answer', ['model' => $this->model('claude'), 'category' => is_string($category) ? $category : '']);
+			return TurnResult::error('The model declined to answer.', TurnResult::REASON_REFUSAL);
 		}
-		return $text === '' ? TurnResult::error('The model returned an empty response.') : TurnResult::ok($text);
+		$truncated = in_array($stop, ['max_tokens', 'model_context_window_exceeded', 'pause_turn'], true);
+		if ($truncated) {
+			$this->logger->warning('AI-Hub: the Claude answer was cut off', ['model' => $this->model('claude'), 'stop_reason' => $stop]);
+		}
+		return $this->answered($text, $truncated);
 	}
 
 	/**

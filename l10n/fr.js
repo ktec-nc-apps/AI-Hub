@@ -157,6 +157,12 @@ OC.L10N.register(
     "Change": "Modifier",
     "Delete": "Supprimer",
     "Administrators' operations on servers and devices": "Opérations d'administration sur les serveurs et les appareils",
-    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Ce qui n'est pas coché ici n'est pas fait, quels que soient les réglages de l'application. Les réglages de l'application s'appliquent toujours."
+    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Ce qui n'est pas coché ici n'est pas fait, quels que soient les réglages de l'application. Les réglages de l'application s'appliquent toujours.",
+    "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "Ceci a déjà été fait : %1$s. Ne le redemandez pas, sinon cela risque d'être fait deux fois. La réponse n'a toutefois pas pu être terminée : %2$s",
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(La réponse a atteint la limite de longueur et s'arrête ici. Demandez de continuer pour obtenir la suite.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "La réponse était trop longue et n'a pas pu être terminée. Demandez moins de choses à la fois.",
+    "The AI service is busy right now. Please try again in a few minutes.": "Le service d'IA est très sollicité en ce moment. Réessayez dans quelques minutes.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "Le service d'IA n'a pas répondu à temps. Réessayez ou demandez moins de choses à la fois.",
+    "The AI declined to answer this question. Try putting it another way.": "L'IA a refusé de répondre à cette question. Essayez de la formuler autrement."
 },
 "nplurals=2; plural=(n > 1);");

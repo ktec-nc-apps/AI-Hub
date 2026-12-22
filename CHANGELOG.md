@@ -3,6 +3,27 @@
 All notable changes to AI-Hub are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.9] — 2026-12-23
+
+### Security
+- Security fixes.
+
+### Fixed
+- When the AI service fails after a tool has already added, changed or deleted something, the error now says what was done. The same change is not made a second time when the model repeats it, or when the person asks again because no answer came; when the same thing really is wanted twice, it is still done twice.
+- A failed run of a command line tool is reported as an error; its error text was shown as if it were the answer.
+- Answers that stop early are told apart: one cut off at the length limit says so, one the AI declined is an error with a plain sentence, and a long web search is carried on to its end.
+- When the AI service is busy or the connection breaks, the question is sent again (at most twice, within the time limit) before an error is shown. Busy, too slow, declined and too long are now named in the person's language.
+- The effort setting is sent only to Claude models that take it; others refused every question.
+- Two questions in one conversation at the same time no longer drop each other's turn, and a conversation cleared while an answer is being written stays cleared.
+- An app that sets the answer's language itself is no longer overruled by the language of the message. In plain conversation, without tools, the model answers general questions from what it knows again.
+- The second look at an answer is taken only where an app can change something, and a remark after its "OK" no longer replaces the answer.
+- A tool call whose text holds a code block is read whole. One that cannot be read is never run or shown; the model writes it again.
+- The Gemini command line tool answers again (it ended with exit code 55).
+- The list of compatible apps works on Nextcloud 30 and 31, the count of questions at once is exact, and an app's connection is no longer written to the settings twice in every request.
+
+### For app developers
+- An error from `result()` and `askNow()` now carries `reason`, `tools` and `actions` as well (see the README). Existing calls work as before.
+
 ## [0.1.8] — 2026-12-22
 
 ### Security

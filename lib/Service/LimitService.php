@@ -30,13 +30,14 @@ class LimitService {
 		if (!$cache instanceof IMemcache) {
 			return [];
 		}
+		// Each counter is created with its lifetime by add() (atomic; a no-op when it exists)
+		// and only ever moved by inc()/dec(). Setting it to 1 after the first inc() let a second
+		// arrival's count be overwritten, and one question more than the limit got through.
 		$perMinute = $this->config->getRatePerMinute();
 		if ($perMinute > 0) {
 			$key = 'rate_' . $userId . '_' . intdiv(time(), 60);
+			$cache->add($key, 0, 120);
 			$n = $cache->inc($key);
-			if ($n === 1) {
-				$cache->set($key, 1, 120);
-			}
 			if ($n !== false && $n > $perMinute) {
 				return null;
 			}
@@ -51,12 +52,10 @@ class LimitService {
 			if ($max === 0) {
 				continue;
 			}
+			$cache->add($key, 0, $ttl);
 			$n = $cache->inc($key);
-			if ($n === false) {
+			if (!is_int($n)) {
 				continue;
-			}
-			if ($n === 1) {
-				$cache->set($key, 1, $ttl);
 			}
 			$taken[] = $key;
 			if ($n > $max) {
@@ -74,7 +73,12 @@ class LimitService {
 		}
 		$cache = $this->cacheFactory->createDistributed('ai_hub');
 		foreach ($keys as $key) {
-			if ($cache instanceof IMemcache && $cache->dec($key) === false) {
+			if (!$cache instanceof IMemcache) {
+				continue;
+			}
+			$n = $cache->dec($key);
+			if ($n === false || (is_int($n) && $n < 0)) {
+				// gone (expired while the answer ran) or below zero: start the count afresh
 				$cache->remove($key);
 			}
 		}

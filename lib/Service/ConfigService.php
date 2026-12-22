@@ -411,14 +411,20 @@ class ConfigService {
 		return $out;
 	}
 
-	/** Remember that an app connected. Written only when something changed, or at most once an hour. */
+	/**
+	 * Remember that an app connected. Written only when it brings a scenario not known yet, or
+	 * once an hour. An app registers its scenarios one after another, so each call names only
+	 * those so far: taking that for a change had an app with two of them written twice in every
+	 * request.
+	 */
 	public function noteAppSeen(string $app, array $scenarios): void {
 		$all = $this->getAppsSeen();
 		$was = $all[$app] ?? null;
-		sort($scenarios);
-		if ($was !== null && $was['scenarios'] === $scenarios && $was['seen'] > time() - 3600) {
+		if ($was !== null && array_diff($scenarios, $was['scenarios']) === [] && $was['seen'] > time() - 3600) {
 			return;
 		}
+		$scenarios = array_values(array_unique(array_merge($was['scenarios'] ?? [], $scenarios)));
+		sort($scenarios);
 		$all[$app] = ['scenarios' => $scenarios, 'seen' => time()];
 		$this->setString('apps_seen', json_encode($all, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '{}');
 	}

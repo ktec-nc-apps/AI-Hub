@@ -157,6 +157,12 @@ OC.L10N.register(
     "Change": "Change",
     "Delete": "Delete",
     "Administrators' operations on servers and devices": "Administrators' operations on servers and devices",
-    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too."
+    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.",
+    "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s",
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(The answer reached the length limit and stops here. Ask to continue for the rest.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "The answer was too long and could not be finished. Ask for less at a time.",
+    "The AI service is busy right now. Please try again in a few minutes.": "The AI service is busy right now. Please try again in a few minutes.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "The AI service did not answer in time. Try again, or ask for less at a time.",
+    "The AI declined to answer this question. Try putting it another way.": "The AI declined to answer this question. Try putting it another way."
 },
 "nplurals=2; plural=(n != 1);");

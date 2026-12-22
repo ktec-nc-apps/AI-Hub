@@ -157,6 +157,12 @@ OC.L10N.register(
     "Change": "ویرایش",
     "Delete": "حذف",
     "Administrators' operations on servers and devices": "عملیات مدیر روی سرورها و دستگاه‌ها",
-    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "آنچه اینجا تیک نخورده انجام نمی‌شود، هرچه تنظیمات برنامه اجازه دهد. تنظیمات خود برنامه هم همچنان اعمال می‌شود."
+    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "آنچه اینجا تیک نخورده انجام نمی‌شود، هرچه تنظیمات برنامه اجازه دهد. تنظیمات خود برنامه هم همچنان اعمال می‌شود.",
+    "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "این کار پیش‌تر انجام شده است: %1$s. دوباره آن را درخواست نکنید، وگرنه ممکن است دو بار انجام شود. با این حال، پاسخ کامل نشد: %2$s",
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(پاسخ به حد مجاز طول رسید و همین‌جا متوقف شد. برای بقیهٔ آن، بخواهید ادامه دهد.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "پاسخ بیش از حد طولانی بود و کامل نشد. هر بار مقدار کمتری بخواهید.",
+    "The AI service is busy right now. Please try again in a few minutes.": "سرویس هوش مصنوعی اکنون شلوغ است. لطفاً چند دقیقهٔ دیگر دوباره امتحان کنید.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "سرویس هوش مصنوعی به‌موقع پاسخ نداد. دوباره امتحان کنید یا هر بار مقدار کمتری بخواهید.",
+    "The AI declined to answer this question. Try putting it another way.": "هوش مصنوعی از پاسخ به این پرسش خودداری کرد. آن را به شکل دیگری بپرسید."
 },
 "nplurals=2; plural=(n > 1);");

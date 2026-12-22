@@ -155,7 +155,13 @@
         "Change": "แก้ไข",
         "Delete": "ลบ",
         "Administrators' operations on servers and devices": "การดำเนินการของผู้ดูแลบนเซิร์ฟเวอร์และอุปกรณ์",
-        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "สิ่งที่ไม่ได้ติ๊กไว้ตรงนี้จะไม่ทำ ไม่ว่าการตั้งค่าของแอปจะอนุญาตอย่างไร การตั้งค่าของแอปก็ยังมีผลเช่นเดิม"
+        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "สิ่งที่ไม่ได้ติ๊กไว้ตรงนี้จะไม่ทำ ไม่ว่าการตั้งค่าของแอปจะอนุญาตอย่างไร การตั้งค่าของแอปก็ยังมีผลเช่นเดิม",
+        "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "ดำเนินการนี้ไปแล้ว: %1$s อย่าขอซ้ำ เพราะอาจถูกดำเนินการสองครั้ง อย่างไรก็ตาม ไม่สามารถตอบให้จบได้: %2$s",
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(คำตอบถึงขีดจำกัดความยาวและหยุดตรงนี้ หากต้องการส่วนที่เหลือ ให้ขอให้ตอบต่อ)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "คำตอบยาวเกินไปจึงตอบให้จบไม่ได้ โปรดขอให้น้อยลงในแต่ละครั้ง",
+        "The AI service is busy right now. Please try again in a few minutes.": "ขณะนี้บริการ AI มีผู้ใช้หนาแน่น โปรดลองอีกครั้งในอีกไม่กี่นาที",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "บริการ AI ไม่ตอบภายในเวลาที่กำหนด โปรดลองอีกครั้ง หรือขอให้น้อยลงในแต่ละครั้ง",
+        "The AI declined to answer this question. Try putting it another way.": "AI ปฏิเสธที่จะตอบคำถามนี้ โปรดลองถามด้วยวิธีอื่น"
     },
     "pluralForm": "nplurals=1; plural=0;"
 }

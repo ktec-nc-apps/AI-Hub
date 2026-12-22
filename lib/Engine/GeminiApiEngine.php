@@ -14,13 +14,21 @@ class GeminiApiEngine extends AbstractHttpEngine {
 
 	private const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
+	/** Shown when no key is set yet. Models Google has shut down (2.0, 1.5) are left out. */
 	private const KNOWN_MODELS = [
+		'gemini-4-carbon',
+		'gemini-4-neon',
+		'gemini-3.8-flash',
+		'gemini-3.6-flash',
+		'gemini-3.5-flash-lite',
 		'gemini-2.5-pro',
 		'gemini-2.5-flash',
-		'gemini-2.0-flash',
-		'gemini-1.5-pro',
-		'gemini-1.5-flash',
 	];
+
+	/** Why Gemini stopped, when it means that it will not answer this. */
+	private const DECLINED = ['SAFETY', 'RECITATION', 'BLOCKLIST', 'PROHIBITED_CONTENT', 'SPII', 'ESCALATION'];
+	/** Why Gemini stopped, when what it wrote is not an answer. */
+	private const FAILED = ['LANGUAGE', 'OTHER', 'MALFORMED_FUNCTION_CALL', 'UNEXPECTED_TOOL_CALL', 'TOO_MANY_TOOL_CALLS', 'MISSING_THOUGHT_SIGNATURE', 'MALFORMED_RESPONSE', 'PUP_LIMITED_DISABLED'];
 
 	public function getName(): string {
 		return 'gemini-api';
@@ -53,21 +61,32 @@ class GeminiApiEngine extends AbstractHttpEngine {
 			// Google's own search, on Google's side: the internet, never this server's network.
 			$body['tools'] = [['google_search' => new \stdClass()]];
 		}
-		$result = $this->request('POST', $url, ['content-type' => 'application/json', 'x-goog-api-key' => $key], $body);
+		$result = $this->ask($url, ['content-type' => 'application/json', 'x-goog-api-key' => $key], $body, $this->deadline());
 
-		if ($this->isAuthFailure($result['status'])) {
-			return TurnResult::authError($this->errorMessage($result));
-		}
-		if ($result['status'] < 200 || $result['status'] > 299) {
-			return TurnResult::error($this->errorMessage($result));
+		if ($result['status'] < 200 || $result['status'] > 299 || $result['error'] !== '') {
+			return $this->failure($result);
 		}
 
+		$candidate = $result['body']['candidates'][0] ?? [];
+		$stop = (string)($candidate['finishReason'] ?? '');
+		$blocked = (string)($result['body']['promptFeedback']['blockReason'] ?? '');
+		if ($blocked !== '' || in_array($stop, self::DECLINED, true)) {
+			$this->logger->info('AI-Hub: Gemini declined to answer', ['model' => $this->model('gemini'), 'reason' => $blocked !== '' ? $blocked : $stop]);
+			return TurnResult::error('The model declined to answer.', TurnResult::REASON_REFUSAL);
+		}
+		if (in_array($stop, self::FAILED, true)) {
+			return TurnResult::error('The model stopped without an answer (' . $stop . ').');
+		}
 		$text = '';
-		foreach ($result['body']['candidates'][0]['content']['parts'] ?? [] as $part) {
-			$text .= $part['text'] ?? '';
+		foreach ($candidate['content']['parts'] ?? [] as $part) {
+			// a part marked 'thought' is the model thinking, not its answer
+			$text .= empty($part['thought']) ? ($part['text'] ?? '') : '';
 		}
-		$text = trim($text);
-		return $text === '' ? TurnResult::error('The model returned an empty response.') : TurnResult::ok($text);
+		$truncated = $stop === 'MAX_TOKENS' || $stop === 'CONTINUATION';
+		if ($truncated) {
+			$this->logger->warning('AI-Hub: the Gemini answer was cut off', ['model' => $this->model('gemini'), 'finishReason' => $stop]);
+		}
+		return $this->answered($text, $truncated);
 	}
 
 	/**

@@ -45,7 +45,7 @@ class MarkerService {
 	 */
 	public function compatibleApps(): array {
 		$out = [];
-		foreach ($this->appManager->getAllAppsInAppsFolders() as $id) {
+		foreach ($this->allApps() as $id) {
 			if ($id === Application::APP_ID || !preg_match('/^[a-z][a-z0-9_]{1,63}$/', $id)) {
 				continue;
 			}
@@ -62,13 +62,32 @@ class MarkerService {
 			$name = $info['name'] ?? '';
 			$out[$id] = [
 				'name' => is_string($name) && $name !== '' ? $name : $id,
-				'enabled' => $this->appManager->isEnabledForAnyone($id),
+				'enabled' => $this->isEnabled($id),
 				'scenarios' => $marker['scenarios'],
 				'version' => $marker['version'],
 			];
 		}
 		ksort($out);
 		return $out;
+	}
+
+	/** @return list<string> Every app in the app folders, enabled or not. */
+	private function allApps(): array {
+		// getAllAppsInAppsFolders() came with Nextcloud 31; 30 has the same list in OC_App.
+		if (method_exists($this->appManager, 'getAllAppsInAppsFolders')) {
+			return $this->appManager->getAllAppsInAppsFolders();
+		}
+		if (method_exists('OC_App', 'getAllApps')) {
+			return \OC_App::getAllApps();
+		}
+		return $this->appManager->getInstalledApps();
+	}
+
+	private function isEnabled(string $id): bool {
+		// isEnabledForAnyone() came with Nextcloud 32; before it, isInstalled() answers the same.
+		return method_exists($this->appManager, 'isEnabledForAnyone')
+			? $this->appManager->isEnabledForAnyone($id)
+			: $this->appManager->isInstalled($id);
 	}
 
 	/**

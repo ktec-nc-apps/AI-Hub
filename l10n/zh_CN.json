@@ -155,7 +155,13 @@
         "Change": "修改",
         "Delete": "删除",
         "Administrators' operations on servers and devices": "管理员操作（作用于服务器或设备）",
-        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "此处未勾选的操作不会执行，无论应用自身的设置如何。应用自身的设置仍然有效。"
+        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "此处未勾选的操作不会执行，无论应用自身的设置如何。应用自身的设置仍然有效。",
+        "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "以下操作已经执行：%1$s。请勿再次提出同样的要求，否则可能会重复执行。不过，回答未能完成：%2$s",
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "（回答已达到长度上限，到此中断。如需其余内容，请要求继续。）",
+        "The answer was too long and could not be finished. Ask for less at a time.": "回答过长，未能完成。请减少一次要求的内容。",
+        "The AI service is busy right now. Please try again in a few minutes.": "AI 服务目前繁忙，请过几分钟再试。",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "AI 服务未能及时回答。请重试，或减少一次要求的内容。",
+        "The AI declined to answer this question. Try putting it another way.": "AI 拒绝回答这个问题。请换一种方式提问。"
     },
     "pluralForm": "nplurals=1; plural=0;"
 }

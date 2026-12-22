@@ -155,7 +155,13 @@
         "Change": "Sửa",
         "Delete": "Xóa",
         "Administrators' operations on servers and devices": "Thao tác quản trị trên máy chủ và thiết bị",
-        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Những gì không được đánh dấu ở đây sẽ không được làm, bất kể cài đặt của ứng dụng cho phép gì. Cài đặt của ứng dụng vẫn có hiệu lực."
+        "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Những gì không được đánh dấu ở đây sẽ không được làm, bất kể cài đặt của ứng dụng cho phép gì. Cài đặt của ứng dụng vẫn có hiệu lực.",
+        "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "Việc này đã được thực hiện: %1$s. Đừng yêu cầu lại, nếu không có thể bị thực hiện hai lần. Tuy nhiên, câu trả lời không thể hoàn tất: %2$s",
+        "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Câu trả lời đã đạt giới hạn độ dài và dừng tại đây. Hãy yêu cầu tiếp tục để xem phần còn lại.)",
+        "The answer was too long and could not be finished. Ask for less at a time.": "Câu trả lời quá dài nên không thể hoàn tất. Hãy yêu cầu ít hơn mỗi lần.",
+        "The AI service is busy right now. Please try again in a few minutes.": "Dịch vụ AI hiện đang quá tải. Vui lòng thử lại sau vài phút.",
+        "The AI service did not answer in time. Try again, or ask for less at a time.": "Dịch vụ AI không trả lời kịp thời. Hãy thử lại hoặc yêu cầu ít hơn mỗi lần.",
+        "The AI declined to answer this question. Try putting it another way.": "AI đã từ chối trả lời câu hỏi này. Hãy thử diễn đạt theo cách khác."
     },
     "pluralForm": "nplurals=1; plural=0;"
 }

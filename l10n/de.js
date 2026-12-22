@@ -157,6 +157,12 @@ OC.L10N.register(
     "Change": "Ändern",
     "Delete": "Löschen",
     "Administrators' operations on servers and devices": "Administrator-Aktionen auf Servern und Geräten",
-    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Was hier nicht angehakt ist, wird nicht getan, egal was die Einstellungen der App erlauben. Die Einstellungen der App gelten weiterhin."
+    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Was hier nicht angehakt ist, wird nicht getan, egal was die Einstellungen der App erlauben. Die Einstellungen der App gelten weiterhin.",
+    "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "Bereits ausgeführt: %1$s. Fordern Sie dies nicht noch einmal an, sonst wird es möglicherweise doppelt ausgeführt. Die Antwort konnte jedoch nicht fertiggestellt werden: %2$s",
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Die Antwort hat die Längengrenze erreicht und endet hier. Bitten Sie um eine Fortsetzung, um den Rest zu erhalten.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "Die Antwort war zu lang und konnte nicht fertiggestellt werden. Fragen Sie nach weniger auf einmal.",
+    "The AI service is busy right now. Please try again in a few minutes.": "Der KI-Dienst ist gerade ausgelastet. Bitte versuchen Sie es in einigen Minuten erneut.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "Der KI-Dienst hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut oder fragen Sie nach weniger auf einmal.",
+    "The AI declined to answer this question. Try putting it another way.": "Die KI hat es abgelehnt, diese Frage zu beantworten. Versuchen Sie es mit einer anderen Formulierung."
 },
 "nplurals=2; plural=(n != 1);");

@@ -159,6 +159,12 @@ OC.L10N.register(
     "Change": "Змінювати",
     "Delete": "Видаляти",
     "Administrators' operations on servers and devices": "Дії адміністратора на серверах і пристроях",
-    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Те, що тут не позначено, не виконується, хоч би що дозволяли налаштування застосунку. Налаштування застосунку й далі діють."
+    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "Те, що тут не позначено, не виконується, хоч би що дозволяли налаштування застосунку. Налаштування застосунку й далі діють.",
+    "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "Це вже виконано: %1$s. Не просіть про це знову, інакше дію може бути виконано двічі. Проте завершити відповідь не вдалося: %2$s",
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(Відповідь досягла граничної довжини й обривається тут. Щоб отримати решту, попросіть продовжити.)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "Відповідь виявилася надто довгою, і завершити її не вдалося. Запитуйте менше за один раз.",
+    "The AI service is busy right now. Please try again in a few minutes.": "Сервіс ШІ зараз перевантажений. Спробуйте ще раз за кілька хвилин.",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "Сервіс ШІ не відповів вчасно. Спробуйте ще раз або запитуйте менше за один раз.",
+    "The AI declined to answer this question. Try putting it another way.": "ШІ відмовився відповідати на це запитання. Спробуйте сформулювати його інакше."
 },
 "nplurals=4; plural=(n % 1 == 0 && n % 10 == 1 && n % 100 != 11 ? 0 : n % 1 == 0 && n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 1 : n % 1 == 0 && (n % 10 ==0 || (n % 10 >=5 && n % 10 <=9) || (n % 100 >=11 && n % 100 <=14 )) ? 2: 3);");

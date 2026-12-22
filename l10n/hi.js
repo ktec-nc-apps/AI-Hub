@@ -157,6 +157,12 @@ OC.L10N.register(
     "Change": "बदलना",
     "Delete": "हटाना",
     "Administrators' operations on servers and devices": "सर्वर और उपकरणों पर व्यवस्थापक के काम",
-    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "यहाँ जिन पर निशान नहीं है, वे काम नहीं होंगे, चाहे ऐप की सेटिंग कुछ भी अनुमति दे। ऐप की अपनी सेटिंग भी लागू रहती है।"
+    "Whatever the app's own settings allow, what is unticked here is not done. The app's own settings still apply too.": "यहाँ जिन पर निशान नहीं है, वे काम नहीं होंगे, चाहे ऐप की सेटिंग कुछ भी अनुमति दे। ऐप की अपनी सेटिंग भी लागू रहती है।",
+    "This was already done: %1$s. Do not ask for it again, or it may be done twice. The answer could not be finished, however: %2$s": "यह काम पहले ही हो चुका है: %1$s। इसे दोबारा न कहें, नहीं तो यह दो बार हो सकता है। लेकिन उत्तर पूरा नहीं हो सका: %2$s",
+    "(The answer reached the length limit and stops here. Ask to continue for the rest.)": "(उत्तर लंबाई की सीमा तक पहुँच गया और यहीं रुक गया। बाकी के लिए जारी रखने को कहें।)",
+    "The answer was too long and could not be finished. Ask for less at a time.": "उत्तर बहुत लंबा था और पूरा नहीं हो सका। एक बार में कम माँगें।",
+    "The AI service is busy right now. Please try again in a few minutes.": "AI सेवा अभी व्यस्त है। कृपया कुछ मिनट बाद फिर कोशिश करें।",
+    "The AI service did not answer in time. Try again, or ask for less at a time.": "AI सेवा ने समय पर उत्तर नहीं दिया। फिर कोशिश करें, या एक बार में कम माँगें।",
+    "The AI declined to answer this question. Try putting it another way.": "AI ने इस प्रश्न का उत्तर देने से मना कर दिया। इसे किसी और तरह से पूछकर देखें।"
 },
 "nplurals=2; plural=(n != 1);");
