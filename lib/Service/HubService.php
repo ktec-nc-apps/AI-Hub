@@ -905,7 +905,10 @@ TXT;
 					} else {
 						try {
 							$got = ($tool['run'])($userId, $args);
-							$back = 'Result of ' . $toolName . ":\n" . (is_string($got) ? $got : json_encode($got, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+							// One byte that is no UTF-8 (a value from an old file) would otherwise leave the model
+							// with an empty result, which it takes for "nothing there".
+							$shown = is_string($got) ? $got : json_encode($got, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
+							$back = 'Result of ' . $toolName . ":\n" . ($shown === false ? '(the tool ran, but its result could not be written out: ' . json_last_error_msg() . ')' : $shown);
 							$log->used[] = $toolName;
 							$action = self::action($toolName, $tool, $got, null);
 							$log->actions[] = $action;
@@ -1445,12 +1448,14 @@ TXT;
 	private function put(string $id, array $job): void {
 		$job['at'] = time();
 		$keep = ($job['state'] ?? '') === 'running' ? $this->runningKeep() : self::KEEP;
+		// An error text can hold bytes that are no UTF-8; the answer must not be lost over them.
+		$body = json_encode($job, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 		$cache = $this->store();
 		if ($cache !== null) {
-			$cache->set($id, json_encode($job, JSON_UNESCAPED_UNICODE), $keep);
+			$cache->set($id, $body, $keep);
 			return;
 		}
-		@file_put_contents($this->file($id), json_encode($job, JSON_UNESCAPED_UNICODE), LOCK_EX);
+		@file_put_contents($this->file($id), $body, LOCK_EX);
 		@chmod($this->file($id), 0600);
 		// a file of a question still running may be as old as runningKeep()
 		$sweep = max($this->runningKeep(), self::KEEP);
@@ -1820,7 +1825,7 @@ TXT;
 	/** @param array<string, mixed> $rec */
 	private function convPut(string $key, array $rec, int $keep = self::CONV_KEEP): void {
 		$rec['at'] = time();
-		$body = json_encode($rec, JSON_UNESCAPED_UNICODE);
+		$body = json_encode($rec, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 		$this->sweepSessionFolders();
 		$cache = $this->convStore();
 		if ($cache !== null) {
