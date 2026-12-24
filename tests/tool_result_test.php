@@ -20,10 +20,10 @@ function askWith(callable $tool, string $kind = 'read'): array {
 	$last = end($sent['messages']);
 	return [$x, is_string($last['content']) ? $last['content'] : (string)json_encode($last['content'])];
 }
-function answered(object $hub): array {
+function answered(object $hub, array $options = []): array {
 	$handed = null;
 	poke($hub, 'async', stub(OCA\AIHub\Service\AsyncService::class, ['handOff' => function (array $p) use (&$handed) { $handed = $p; return true; }]));
-	$ticket = $hub->ask('alice', 'myapp', 'helper', [['role' => 'user', 'text' => 'go']]);
+	$ticket = $hub->ask('alice', 'myapp', 'helper', [['role' => 'user', 'text' => 'go']], $options);
 	$hub->answer($handed);
 	return $hub->result('alice', $ticket['id']);
 }
@@ -38,5 +38,27 @@ attempt('bytes', function () use ($sjis) {
 	$hub->registerScenario('myapp', 'helper', ['system' => 'x', 'language' => false]);
 	$x = answered($hub);
 	check('an error text that is no UTF-8 still reaches the person', ($x['state'] ?? '') === 'error' && str_starts_with($x['error'], 'Broken'), json_encode($x, JSON_PARTIAL_OUTPUT_ON_ERROR));
+});
+attempt('long results', function () {
+	$rows = static fn (int $n): string => implode("\n", array_map(static fn (int $i): string => sprintf('row %05d', $i), range(1, $n)));
+	[, $told] = askWith(static fn () => $rows(20000));
+	check('a result too long to hand over whole: the model is told that it is a part, and of how much', str_contains($told, 'row 00001') && str_contains($told, 'was cut') && str_contains($told, (string)(strlen($rows(20000)) + strlen("Result of look:\n"))), mb_substr($told, -200));
+	[, $told] = askWith(static fn () => $rows(5000));
+	check('...and one that fits is handed over as it is', $told === "Result of look:\n" . $rows(5000), mb_substr($told, -200));
+});
+attempt('long contexts', function () {
+	foreach (['ask', 'askNow'] as $way) {
+		$ai = mockAi([claudeSays('Seen.')]);
+		$hub = hub(['engines' => engines(httpEngine('claude', $ai->port))]);
+		$hub->registerScenario('myapp', 'helper', ['system' => 'x', 'language' => false]);
+		$context = str_repeat('0123456789', 25000);
+		if ($way === 'ask') {
+			answered($hub, ['context' => $context]);
+		} else {
+			$hub->askNow('alice', 'myapp', 'helper', [['role' => 'user', 'text' => 'go']], ['context' => $context]);
+		}
+		$system = (string)json_encode($ai->requests()[0]['body']);
+		check("$way: so with what the app hands over with a question", str_contains($system, 'this was cut') && str_contains($system, '250000'), (string)strlen($system));
+	}
 });
 finish();

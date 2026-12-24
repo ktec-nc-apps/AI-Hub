@@ -165,6 +165,9 @@ TXT;
 	public const MAX_ROUNDS = self::MAX_TOOLS + 2;
 	/** The most of a conversation handed to the model, in turns. */
 	private const MAX_TURNS = 40;
+
+	/** How much of a tool's result is handed to the model, in characters. */
+	private const MAX_RESULT = 100000;
 	/**
 	 * How long a remembered conversation is kept, in seconds, counted from its
 	 * last use (each ask/askNow refreshes it): twelve hours (the owner, 2026-10-06).
@@ -399,7 +402,7 @@ TXT;
 			'app' => $app,
 			'scenario' => $scenario,
 			'messages' => $turns,
-			'context' => is_string($options['context'] ?? null) ? mb_substr($options['context'], 0, self::MAX_TEXT) : '',
+			'context' => is_string($options['context'] ?? null) ? self::upTo($options['context'], self::MAX_TEXT, 'Where it matters, tell the person that you saw only a part.') : '',
 			'search' => array_key_exists('search', $options) ? !empty($options['search']) : null,
 			'conversation' => is_string($options['conversation'] ?? null) ? $this->cleanConvId($options['conversation']) : '',
 			'login' => ($options['conversation'] ?? '') !== '' ? $this->login($userId) : '',
@@ -451,7 +454,7 @@ TXT;
 		try {
 			$out = $this->converse($userId, $app, $spec, [
 				'messages' => $turns,
-				'context' => is_string($options['context'] ?? null) ? mb_substr($options['context'], 0, self::MAX_TEXT) : '',
+				'context' => is_string($options['context'] ?? null) ? self::upTo($options['context'], self::MAX_TEXT, 'Where it matters, tell the person that you saw only a part.') : '',
 				'search' => array_key_exists('search', $options) ? !empty($options['search']) : null,
 				'conversation' => is_string($options['conversation'] ?? null) ? $this->cleanConvId($options['conversation']) : '',
 				'login' => ($options['conversation'] ?? '') !== '' ? $this->login($userId) : '',
@@ -928,7 +931,7 @@ TXT;
 				}
 				$turns[] = $asked;
 				$turns[] = ['role' => 'assistant', 'text' => (string)($parsed['kept'] ?? $reply)];
-				$message = mb_substr($back, 0, 100000);
+				$message = self::upTo($back, self::MAX_RESULT, 'Ask the tool for less, or for the rest, if it can do that; otherwise tell the person that you saw only a part.');
 				continue;
 			}
 			if ($spec['answer'] !== null) {
@@ -954,6 +957,16 @@ TXT;
 			return $done($result->truncated ? $this->withCutOffNote($userId, $text) : $text, null);
 		}
 		return $fail('The conversation did not come to an answer.');
+	}
+
+	/**
+	 * At most $max characters of what goes to the model. The model takes what it is handed for
+	 * all there is, and counts and concludes from it, so a cut is said, with $then after it.
+	 */
+	private static function upTo(string $text, int $max, string $then): string {
+		$length = mb_strlen($text);
+		return $length <= $max ? $text : mb_substr($text, 0, $max) . "\n\n[AI-Hub: this was cut. Above are the first " . $max . ' of ' . $length
+			. ' characters, not all of it. Do not count, add up or conclude from it as if it were whole. ' . $then . ']';
 	}
 
 	/** An error with what had been changed before it: the changes stand. @param list<string> $lines */
