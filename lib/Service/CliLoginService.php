@@ -111,7 +111,8 @@ class CliLoginService {
 			return ['ok' => false, 'detail' => 'expired', 'status' => $this->status()];
 		}
 		$before = strlen((string)@file_get_contents($dir . '/out'));
-		$fifo = @fopen($dir . '/in', 'w');
+		// 'r+' and not 'w', which waits for a reader: the tool may have ended this very moment
+		$fifo = @fopen($dir . '/in', 'r+');
 		if ($fifo === false) {
 			return ['ok' => false, 'detail' => 'Could not reach the waiting sign-in', 'status' => $this->status()];
 		}
@@ -136,7 +137,7 @@ class CliLoginService {
 	/** End a waiting sign-in and remove its folder. */
 	public function cancel(): void {
 		$dir = $this->dir();
-		$pid = (int)@file_get_contents($dir . '/pid');
+		$pid = $this->pid();
 		if ($pid > 1 && function_exists('posix_kill')) {
 			@posix_kill(-$pid, 15);
 			@posix_kill($pid, 15);
@@ -152,8 +153,20 @@ class CliLoginService {
 	}
 
 	private function alive(): bool {
-		$pid = (int)@file_get_contents($this->dir() . '/pid');
+		$pid = $this->pid();
 		return $pid > 1 && function_exists('posix_kill') && @posix_kill($pid, 0);
+	}
+
+	/**
+	 * The process of the waiting sign-in, 0 when there is none. It ends by itself after LIFETIME,
+	 * and nobody takes its file away then: a number older than that belongs to no one, or by now
+	 * to another process of the web server's user, which is not to be ended.
+	 */
+	private function pid(): int {
+		$file = $this->dir() . '/pid';
+		clearstatcache(true, $file);
+		$since = @filemtime($file);
+		return $since === false || $since < time() - self::LIFETIME - 10 ? 0 : (int)@file_get_contents($file);
 	}
 
 	private function dir(): string {
