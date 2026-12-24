@@ -130,6 +130,11 @@ abstract class AbstractHttpEngine implements IEngine {
 	/** The outcome of a question the service did not answer with a 2xx. */
 	protected function failure(array $result): TurnResult {
 		$message = $this->errorMessage($result);
+		// OpenRouter answers 403 to a question its moderation flagged as well, and says why in
+		// metadata.reasons (openrouter.ai/docs/api-reference/errors): nobody has to sign in again.
+		if ($result['status'] === 403 && is_array($result['body']['error']['metadata']['reasons'] ?? null)) {
+			return TurnResult::error($message, TurnResult::REASON_REFUSAL);
+		}
 		if ($this->isAuthFailure($result['status'])) {
 			return TurnResult::authError($message);
 		}
