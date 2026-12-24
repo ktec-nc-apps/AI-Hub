@@ -24,7 +24,7 @@ An app reaches only its own scenarios and the tools it registered. Tools run wit
 
 Talk-Bot and EditBase from the same makers are moving their AI onto AI-Hub.
 ]]></description>
-	<version>0.1.9</version>
+	<version>0.1.10</version>
 	<licence>agpl</licence>
 	<author mail="info@popup.jp" homepage="https://github.com/ktec-nc-apps">KTEC</author>
 	<namespace>AIHub</namespace>
@@ -38,7 +38,7 @@ Talk-Bot and EditBase from the same makers are moving their AI onto AI-Hub.
 	<screenshot>https://raw.githubusercontent.com/ktec-nc-apps/AI-Hub/main/screenshots/02-apps.png</screenshot>
 	<dependencies>
 		<php min-version="8.1"/>
-		<nextcloud min-version="30" max-version="35"/>
+		<nextcloud min-version="31" max-version="35"/>
 	</dependencies>
 	<settings>
 		<admin>OCA\AIHub\Settings\AdminTools</admin>

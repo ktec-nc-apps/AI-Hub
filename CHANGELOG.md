@@ -3,6 +3,19 @@
 All notable changes to AI-Hub are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.10] — 2026-12-25
+
+### Fixed
+- Nextcloud 31 or later is required. On Nextcloud 30 the app made the administration settings end with an error; 30 was named as supported by mistake.
+- Chats in the Nextcloud Assistant: the earlier messages are passed on as plain text, each with the right speaker. In longer chats, the person's messages were taken for the AI's.
+- A result or a document that is too long for the AI is still shortened, but the AI is now told so; it counted and added up as if it had seen everything.
+- A result with damaged characters is no longer passed on as empty.
+- Reasoning models of Mistral answer again (the answer was only "Array"), and those of Groq no longer show their thinking before the answer.
+- A question that OpenRouter's moderation declines is reported as declined, not as a missing sign-in.
+- Settings page: changes to an app's instructions and permissions that are not saved yet stay when something else on the page is saved.
+- Starting a command line tool's sign-in again after an old one was left unfinished can no longer end another process or keep the page waiting.
+- The second look at an answer no longer replaces the answer when the AI confirms it in Japanese.
+
 ## [0.1.9] — 2026-12-23
 
 ### Security

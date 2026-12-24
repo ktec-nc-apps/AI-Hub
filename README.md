@@ -533,7 +533,7 @@ One settings page, for all apps:
 
 ## Requirements
 
-Nextcloud 30–35, PHP 8.1 or later, and one of: an API key for Claude, Gemini or an OpenAI-compatible service, or Claude Code / the Gemini CLI installed on the server.
+Nextcloud 31–35, PHP 8.1 or later, and one of: an API key for Claude, Gemini or an OpenAI-compatible service, or Claude Code / the Gemini CLI installed on the server.
 
 ## Installation
 
