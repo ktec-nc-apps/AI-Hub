@@ -229,9 +229,13 @@
 	function saveCommon() {
 		var save = el('tb-common-save');
 		var box = el('tb-common-result');
+		var area = el('tb-common-prompt');
+		var sent = area.value;
 		save.disabled = true;
-		request('POST', '/tools/common-prompt', { prompt: el('tb-common-prompt').value }).then(function (d) {
-			el('tb-common-prompt').value = d.prompt || '';
+		request('POST', '/tools/common-prompt', { prompt: sent }).then(function (d) {
+			if (area.value === sent) { // else more was typed meanwhile
+				area.value = d.prompt || '';
+			}
 			commonCount();
 			box.textContent = d.prompt ? t('Saved. It is added to every question from now on.') : t('Removed.');
 			box.className = 'tb-ok';
@@ -579,6 +583,18 @@
 		promptRow.appendChild(tdPrompt);
 		tr.promptRow = promptRow;
 
+		// Whether something was changed here that is not saved yet: loadApps() then keeps the row.
+		var state = function () {
+			return JSON.stringify([provider.value, mode.value, model.value, promptArea.value, Object.keys(permBoxes).map(function (k) { return permBoxes[k].checked; })]);
+		};
+		var saved = state();
+		tr.isEdited = function () {
+			return state() !== saved;
+		};
+		tr.showGets = function (now) {
+			tdGets.textContent = now.installed ? gets(now) : word('notinstalled');
+		};
+
 		if (!app.installed && app.fixed) {
 			tr.classList.add('tb-off');
 			promptRow.classList.add('tb-off');
@@ -603,15 +619,20 @@
 
 		save.addEventListener('click', function () {
 			save.disabled = true;
+			var sent = state();
 			request('POST', '/tools/app', {
 				app: app.id, provider: provider.value, mode: mode.value, model: model.value, prompt: promptArea.value,
 				perms: Object.keys(permBoxes).reduce(function (o, k) { o[k] = permBoxes[k].checked; return o; }, {})
 			}).then(function (data) {
 				if (data.app) {
 					tdGets.textContent = gets(data.app);
-					promptArea.value = data.app.prompt || '';
-					label();
+					if (state() === sent) { // else more was changed meanwhile
+						promptArea.value = data.app.prompt || '';
+						label();
+						sent = state();
+					}
 				}
+				saved = sent;
 				sayIn('tb-apps-result', word('saved'), true);
 			}).catch(function (error) {
 				sayIn('tb-apps-result', error.message, false);
@@ -708,14 +729,29 @@
 		}
 		request('GET', '/tools/apps').then(function (data) {
 			var body = table.querySelector('tbody');
+			var active = document.activeElement;
+			var edited = {};
+			Array.prototype.forEach.call(body.children, function (tr) {
+				if (tr.isEdited && tr.isEdited()) {
+					edited[tr.getAttribute('data-app')] = tr;
+				}
+			});
 			body.innerHTML = '';
 			(data.apps || []).forEach(function (app) {
-				var row = appRow(app);
+				var row = edited[app.id];
+				if (row) {
+					row.showGets(app);
+				} else {
+					row = appRow(app);
+				}
 				body.appendChild(row);
 				if (row.promptRow) {
 					body.appendChild(row.promptRow);
 				}
 			});
+			if (active && active !== document.activeElement && body.contains(active)) {
+				active.focus();
+			}
 			var any = (data.apps || []).length > 0;
 			table.classList.toggle('tb-hidden', !any);
 			if (empty) {
