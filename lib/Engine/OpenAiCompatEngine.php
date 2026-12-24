@@ -56,7 +56,24 @@ class OpenAiCompatEngine extends AbstractHttpEngine {
 		if ($stop === 'length') {
 			$this->logger->warning('AI-Hub: the answer was cut off at the output limit', ['model' => $model]);
 		}
-		return $this->answered((string)($choice['message']['content'] ?? ''), $stop === 'length');
+		return $this->answered(self::words($choice['message']['content'] ?? ''), $stop === 'length');
+	}
+
+	/**
+	 * The words of an answer. Mistral's reasoning models send a list of parts, their thinking
+	 * apart from the text (docs.mistral.ai/capabilities/reasoning); the others a string.
+	 */
+	private static function words(mixed $content): string {
+		if (!is_array($content)) {
+			return (string)$content;
+		}
+		$text = '';
+		foreach ($content as $part) {
+			if (is_array($part) && ($part['type'] ?? '') === 'text' && is_string($part['text'] ?? null)) {
+				$text .= $part['text'];
+			}
+		}
+		return $text;
 	}
 
 	/**
