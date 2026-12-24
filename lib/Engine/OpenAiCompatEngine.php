@@ -56,7 +56,12 @@ class OpenAiCompatEngine extends AbstractHttpEngine {
 		if ($stop === 'length') {
 			$this->logger->warning('AI-Hub: the answer was cut off at the output limit', ['model' => $model]);
 		}
-		return $this->answered(self::words($choice['message']['content'] ?? ''), $stop === 'length');
+		$text = self::words($choice['message']['content'] ?? '');
+		// Groq puts the thinking of a reasoning model before the answer, in <think> tags, unless
+		// told not to (console.groq.com/docs/reasoning): it is not the answer, and a tool call
+		// the model only thought about in there is not one either.
+		$text = preg_replace($stop === 'length' ? '~^\s*<think>.*?(</think>|$)~sD' : '~^\s*<think>.*?</think>~s', '', $text, 1) ?? $text;
+		return $this->answered($text, $stop === 'length');
 	}
 
 	/**

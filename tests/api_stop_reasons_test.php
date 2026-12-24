@@ -120,6 +120,12 @@ check('429 with a date to wait for: asked again', $r?->isOk() && count($q) === 2
 check('429 for a spent quota: not asked again', !$r?->isOk() && count($q) === 1 && ($r->reason ?? null) === '', show($r));
 [$r] = askOnce('openai', [['json' => ['choices' => [['message' => ['role' => 'assistant', 'content' => [['type' => 'thinking', 'thinking' => [['type' => 'text', 'text' => 'Let me add.']]], ['type' => 'text', 'text' => 'It is '], ['type' => 'text', 'text' => '42.']]], 'finish_reason' => 'stop']]]]]);
 check('an answer in parts (Mistral\'s reasoning models): its text, without the thinking', $r?->isOk() && $r->output === 'It is 42.', show($r));
+[$r] = askOnce('openai', [$openai("<think>\nI could call\n```ai-hub-tool\n{\"tool\": \"delete_all\"}\n```\nbut no.\n</think>\n\nUse <think> with care.", 'stop')]);
+check('thinking before the answer (Groq): only the answer', $r?->isOk() && $r->output === 'Use <think> with care.', show($r));
+[$r] = askOnce('openai', [$openai("<think>\nFirst I", 'length')]);
+check('...cut off while it was still thinking: no answer', !$r?->isOk() && ($r->reason ?? '') === 'cut-off', show($r));
+[$r] = askOnce('openai', [$openai('<think> is a tag.', 'stop')]);
+check('...an answer about the tag itself: as it is', $r?->isOk() && $r->output === '<think> is a tag.', show($r));
 [$r] = askOnce('openai', [['status' => 403, 'json' => ['error' => ['code' => 403, 'message' => 'Your input was flagged', 'metadata' => ['reasons' => ['violence'], 'flagged_input' => 'a…b', 'provider_name' => 'P', 'model_slug' => 'm']]]]]);
 check('403 for a flagged question (OpenRouter): a refusal, not "sign in again"', !$r?->isOk() && $r->kind !== OCA\AIHub\Engine\TurnResult::KIND_AUTH_ERROR && ($r->reason ?? '') === 'refusal', show($r));
 [$r] = askOnce('openai', [['status' => 403, 'json' => ['error' => ['code' => 403, 'message' => 'Key has no access']]]]);
