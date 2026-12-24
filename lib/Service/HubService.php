@@ -1180,7 +1180,7 @@ TXT;
 			return $text;
 		}
 		$out = trim($result->output);
-		if ($out === '' || preg_match('/^\W*OK(\W*$|\W*\R|\s*[.。:：;!！—–-])/iu', $out) || str_contains($out, 'ai-hub-tool')) {
+		if ($out === '' || preg_match('/^\W*OK(\s*(です|でした))?(\W*$|\W*\R|\s*[.。:：;!！—–-])/iu', $out) || str_contains($out, 'ai-hub-tool')) {
 			return $text;
 		}
 		$this->logger->info('AI-Hub: an answer was corrected against the record of its tool calls.');

@@ -19,7 +19,7 @@ $said = 'I saved the file.';
 check('no tools (a translation in Talk): the answer stays, and the AI is asked once', $text === $said && $n === 1, "$text / $n");
 [$text, $n] = $ask($read, [$said, 'I did not save anything.']);
 check('tools that only read: the same', $text === $said && $n === 1, "$text / $n");
-foreach (['OK', 'OK.', "OK\n\nThe answer matches the record.", 'OK. The answer is accurate.', 'OK - it matches.', '**OK**'] as $ok) {
+foreach (['OK', 'OK.', "OK\n\nThe answer matches the record.", 'OK. The answer is accurate.', 'OK - it matches.', '**OK**', 'OKです。', 'OKです。記録と一致しています。'] as $ok) {
 	[$text] = $ask($write, [toolBlock('add'), 'I added 1 row.', $ok]);
 	check('after a change, ' . json_encode($ok) . ' keeps the answer', $text === 'I added 1 row.', $text);
 }
