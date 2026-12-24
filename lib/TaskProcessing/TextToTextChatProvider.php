@@ -39,20 +39,37 @@ class TextToTextChatProvider extends TextToTextProvider {
 		if ($admin !== '') {
 			$system .= "\n\n" . $admin;
 		}
-		// The history is a list of texts, the person's and the assistant's in turn,
-		// the person's first.
-		$history = [];
-		$role = 'user';
-		foreach ((array)($input['history'] ?? []) as $text) {
-			if (is_string($text) && $text !== '') {
-				$history[] = ['role' => $role, 'text' => $text];
-			}
-			$role = $role === 'user' ? 'assistant' : 'user';
-		}
+		$history = self::history((array)($input['history'] ?? []));
 		$result = $this->runAdmitted($userId, fn () => $this->engines->forApp('taskprocessing')->run($history, $message, $system));
 		if (!$result->isOk()) {
 			throw new \RuntimeException($this->hub->problem($userId ?? '', $result)['text']);
 		}
 		return ['output' => $result->truncated ? $this->hub->withCutOffNote($userId ?? '', $result->output) : $result->output];
+	}
+
+	/**
+	 * The turns of a chat task's history. Nextcloud calls it a list of texts, the person's and
+	 * the assistant's in turn, the person's first. The Assistant, whose task this is, sends each
+	 * as JSON that says whose it is, {"role": "human", "content": "..."}, and its last ten
+	 * messages, which often begin with the assistant's: taken as plain texts in turn, the model
+	 * was shown JSON, and every message as the other side's.
+	 *
+	 * @return list<array{role: string, text: string}>
+	 */
+	private static function history(array $texts): array {
+		$turns = [];
+		$role = 'user';
+		foreach ($texts as $text) {
+			$said = is_string($text) ? json_decode($text, true) : null;
+			if (is_array($said) && is_string($said['role'] ?? null) && is_string($said['content'] ?? null)) {
+				$role = $said['role'] === 'assistant' ? 'assistant' : 'user';
+				$text = $said['content'];
+			}
+			if (is_string($text) && trim($text) !== '' && ($turns !== [] || $role === 'user')) {
+				$turns[] = ['role' => $role, 'text' => $text];
+			}
+			$role = $role === 'user' ? 'assistant' : 'user';
+		}
+		return $turns;
 	}
 }
