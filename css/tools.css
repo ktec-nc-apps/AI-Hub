@@ -287,3 +287,70 @@
 #aihub-tools .tb-app-perms legend { font-weight: 600; padding: 0 4px; }
 #aihub-tools .tb-app-perms label { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 #aihub-tools .tb-app-perms .settings-hint { flex-basis: 100%; margin: 2px 0; }
+
+/* A phone (owner, 2026-12-26): six columns leave a button 19 px, so every app is a
+   block of its own, one thing to a line, with the head of the column before it. */
+@media (max-width: 760px) {
+	#aihub-tools #tb-apps,
+	#aihub-tools #tb-apps tbody,
+	#aihub-tools #tb-apps tr,
+	#aihub-tools #tb-apps td { display: block; width: auto; }
+	#aihub-tools #tb-apps thead { display: none; }
+	#aihub-tools #tb-apps tr[data-app] {
+		border: 1px solid var(--color-border, #ddd);
+		border-bottom: 0;
+		border-start-start-radius: var(--border-radius-large, 8px);
+		border-start-end-radius: var(--border-radius-large, 8px);
+		padding: 10px 12px 0;
+	}
+	#aihub-tools #tb-apps tr.tb-app-prompt-row {
+		border: 1px solid var(--color-border, #ddd);
+		border-top: 0;
+		border-end-start-radius: var(--border-radius-large, 8px);
+		border-end-end-radius: var(--border-radius-large, 8px);
+		padding: 0 12px 6px;
+		margin-bottom: 14px;
+	}
+	#aihub-tools #tb-apps td,
+	#aihub-tools #tb-apps tr.tb-app-prompt-row td { padding: 4px 0; border: 0; }
+	#aihub-tools #tb-apps .tb-app-name { font-size: 16px; padding-bottom: 6px; }
+	#aihub-tools #tb-apps .tb-app-name small { font-size: 13px; }
+	#aihub-tools #tb-apps td[data-label] {
+		display: grid;
+		grid-template-columns: 6.5em minmax(0, 1fr);
+		align-items: center;
+		gap: 6px 10px;
+	}
+	#aihub-tools #tb-apps td[data-label]::before {
+		content: attr(data-label);
+		color: var(--color-text-maxcontrast);
+		font-size: 13px;
+		font-weight: 600;
+	}
+	#aihub-tools #tb-apps .tb-app-models { grid-column: 2; margin: 0; }
+	#aihub-tools #tb-apps .tb-app-actions { display: flex; gap: 8px; padding: 8px 0 10px; }
+	#aihub-tools #tb-apps .tb-app-actions .button { flex: 1 1 0; width: auto; margin: 0; }
+	#aihub-tools #tb-apps .tb-app-actions .tb-app-remove { flex: 0 0 48px; }
+	#aihub-tools .tb-app-perms label { white-space: normal; min-height: 34px; }
+	#aihub-tools .tb-app-prompt summary { padding: 8px 0; }
+
+	#aihub-tools .tb-defaults label { min-width: 0; flex-basis: 100%; }
+	#aihub-tools #tb-model-select,
+	#aihub-tools #tb-add-app-select,
+	#aihub-tools #tb-add-app-id { flex: 1 1 200px; min-width: 0; }
+	#aihub-tools .tb-add-app label { flex-basis: 100%; }
+	/* 16 px: under that an iPhone enlarges the page when the field is touched */
+	#aihub-tools select,
+	#aihub-tools textarea,
+	#aihub-tools input[type=text] { font-size: 16px; min-height: 40px; }
+	#aihub-tools #tb-apps select { height: 40px; }
+	#aihub-tools h3 { font-size: 18px; line-height: 1.35; }
+
+	/* Nextcloud's own list on this page grows with its words and runs off the screen */
+	.declarative-settings-section .input-wrapper { width: 100%; }
+	.declarative-settings-section .v-select.select { width: 100%; min-width: 0; max-width: 100%; }
+}
+@media (max-width: 360px) {
+	#aihub-tools #tb-apps td[data-label] { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+	#aihub-tools #tb-apps .tb-app-models { grid-column: 1; margin-top: 4px; }
+}

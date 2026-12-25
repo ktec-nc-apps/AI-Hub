@@ -476,6 +476,12 @@
 		tdGets.textContent = app.installed ? gets(app) : word('notinstalled');
 		tr.appendChild(tdGets);
 
+		// on a phone the heads of the columns are not there: each cell says its own (tools.css)
+		var heads = el('tb-apps').querySelectorAll('thead th');
+		[tdP, tdM, tdModel, tdGets].forEach(function (td, i) {
+			td.setAttribute('data-label', heads[i + 1] ? heads[i + 1].textContent : '');
+		});
+
 		var tdAct = document.createElement('td');
 		tdAct.className = 'tb-app-actions';
 		var save = document.createElement('button');
