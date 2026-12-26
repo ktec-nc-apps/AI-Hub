@@ -3,6 +3,11 @@
 All notable changes to AI-Hub are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.11] — 2026-12-26
+
+### Improved
+- The administrator's page on a smartphone: the settings of each app stand one below the other, each with its name, and lists and buttons no longer run off the screen or shrink until they cannot be read. Nothing changes on a computer.
+
 ## [0.1.10] — 2026-12-25
 
 ### Fixed
